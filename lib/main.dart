@@ -1,0 +1,73 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+
+import 'screens/home_screen.dart';
+import 'screens/login_screen.dart';
+import 'state/app_state.dart';
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const StudentAffairsApp());
+}
+
+class StudentAffairsApp extends StatelessWidget {
+  const StudentAffairsApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppState.instance;
+    return AnimatedBuilder(
+      animation: state,
+      builder: (context, _) {
+        return MaterialApp(
+          title: 'نظام شؤون الطلاب – المعهد المهني الصناعي جول مسحة',
+          debugShowCheckedModeBanner: false,
+          locale: const Locale('ar'),
+          supportedLocales: const [Locale('ar')],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          builder: (context, child) => Directionality(
+            textDirection: TextDirection.rtl,
+            child: Stack(
+              children: [
+                Positioned.fill(child: child ?? const SizedBox.shrink()),
+                if (state.isLoggedIn)
+                  Positioned(
+                    left: 14,
+                    bottom: 86,
+                    child: SafeArea(
+                      child: Material(
+                        color: Theme.of(context).colorScheme.surface,
+                        elevation: 5,
+                        borderRadius: BorderRadius.circular(28),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(28),
+                          onTap: state.toggleThemeMode,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(state.isLightMode ? Icons.dark_mode : Icons.light_mode, size: 19),
+                                const SizedBox(width: 6),
+                                Text(state.isLightMode ? 'الوضع الليلي' : 'الوضع النهاري', style: const TextStyle(fontSize: 12)),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          theme: AppThemes.forUser(state.currentUser, lightMode: state.isLightMode),
+          home: state.isLoggedIn ? const HomeScreen() : const LoginScreen(),
+        );
+      },
+    );
+  }
+}
