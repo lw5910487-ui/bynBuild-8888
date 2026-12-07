@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../state/app_state.dart';
+import 'home_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -27,26 +28,20 @@ class _LoginScreenState extends State<LoginScreen> {
       _loading = true;
       _error = null;
     });
-    try {
-      final ok = await AppState.instance.login(
-        _userCtrl.text.trim(),
-        _passCtrl.text,
-      );
-      if (!mounted) return;
-      setState(() => _loading = false);
-      if (!ok) {
-        setState(() => _error = 'اسم المستخدم أو كلمة المرور غير صحيحة');
-      }
-      // AppState notifies the root MaterialApp after a successful login.
-      // The root switches from LoginScreen to HomeScreen automatically;
-      // pushing another route here caused duplicate navigation.
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _error = 'تعذر تسجيل الدخول. أغلق التطبيق وافتحه مجدداً، ثم حاول مرة أخرى.';
-      });
+    final ok = await AppState.instance.login(_userCtrl.text, _passCtrl.text);
+    if (!mounted) return;
+    setState(() => _loading = false);
+    if (!ok) {
+      setState(() => _error = 'اسم المستخدم أو كلمة المرور غير صحيحة');
+      return;
     }
+    Navigator.of(context).pushReplacement(
+      PageRouteBuilder(
+        pageBuilder: (_, __, ___) => const HomeScreen(),
+        transitionsBuilder: (_, anim, __, child) =>
+            FadeTransition(opacity: anim, child: child),
+      ),
+    );
   }
 
   @override

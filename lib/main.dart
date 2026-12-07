@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
+import 'screens/developer_screen.dart';
 import 'state/app_state.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // تهيئة بيانات التاريخ والوقت باللغة العربية قبل بناء الواجهة.
+  // يمنع ظهور شاشة Flutter الحمراء عند فتح الصفحة الرئيسية بعد تسجيل الدخول.
+  await initializeDateFormatting('ar');
   runApp(const StudentAffairsApp());
 }
 
@@ -47,15 +52,27 @@ class StudentAffairsApp extends StatelessWidget {
                           borderRadius: BorderRadius.circular(28),
                           onTap: state.toggleThemeMode,
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(state.isLightMode ? Icons.dark_mode : Icons.light_mode, size: 19),
-                                const SizedBox(width: 6),
-                                Text(state.isLightMode ? 'الوضع الليلي' : 'الوضع النهاري', style: const TextStyle(fontSize: 12)),
-                              ],
-                            ),
+                            padding: const EdgeInsets.all(11),
+                            child: Icon(state.isLightMode ? Icons.dark_mode : Icons.light_mode, size: 21),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                if (state.isLoggedIn)
+                  Positioned(
+                    right: 14,
+                    bottom: 86,
+                    child: SafeArea(
+                      child: Material(
+                        color: Theme.of(context).colorScheme.surface,
+                        elevation: 5,
+                        shape: const CircleBorder(),
+                        child: IconButton(
+                          tooltip: 'المطور علي باناعمه',
+                          icon: const Icon(Icons.workspace_premium),
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => const DeveloperScreen()),
                           ),
                         ),
                       ),

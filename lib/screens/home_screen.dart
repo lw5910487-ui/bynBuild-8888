@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../models/models.dart';
 import '../state/app_state.dart';
 import 'departments_screen.dart';
+import 'login_screen.dart';
 import 'pending_approvals_screen.dart';
 import 'reports_screen.dart';
 import 'settings_screen.dart';
@@ -48,7 +49,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _logout() async {
     await AppState.instance.logout();
-    // MaterialApp listens to AppState and returns to LoginScreen automatically.
+    if (!mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      (_) => false,
+    );
   }
 
   @override
@@ -82,7 +87,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('أهلاً بك، ${user.name} ${user.isAdmin ? '👑' : '🎒'}',
+                    Text('أهلاً بك، ${user.name} ${user.isAdmin ? '👑' : (user.username == 'arwa' ? '🌸' : '🎓')}',
                         style: const TextStyle(
                             fontSize: 22, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 4),

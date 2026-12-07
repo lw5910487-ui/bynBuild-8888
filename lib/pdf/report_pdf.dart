@@ -177,7 +177,7 @@ class ReportPdfGenerator {
     final path =
         p.join(dir.path, 'تقرير_${department.name}_${level.name}_$month.pdf');
     final file = File(path);
-    await file.writeAsBytes(await doc.save());
+    await file.writeAsBytes(await doc.save(), flush: true);
     return path;
   }
 
@@ -254,7 +254,7 @@ class ReportPdfGenerator {
     final path = p.join(
         dir.path, 'التقرير_الشامل_${department?.name ?? 'المعهد'}_$month.pdf');
     final file = File(path);
-    await file.writeAsBytes(await doc.save());
+    await file.writeAsBytes(await doc.save(), flush: true);
     return path;
   }
 
